@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "testsieve"
+version = "0.1.0"
+description = "Run only the tests your change can affect, and find the flaky ones. Test impact analysis and flaky test detection for pytest and any JUnit XML."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Testsieve contributors" }]
+keywords = ["pytest", "testing", "ci", "test-impact-analysis", "flaky-tests", "test-selection", "junit", "github-actions"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = ["pytest>=8"]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6"]
+
+[project.scripts]
+testsieve = "testsieve.cli:main"
+
+[project.entry-points.pytest11]
+testsieve = "testsieve.plugin"
+
+[project.urls]
+Homepage = "https://github.com/Crynge/testsieve"
+Issues = "https://github.com/Crynge/testsieve/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/testsieve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p pytester"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

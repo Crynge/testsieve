@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="Illustration: Testsieve picks 41 of 1,862 tests for a pull request and flags two flaky tests">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#14203a"/></linearGradient>
+    <linearGradient id="acc" x1="0" x2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+  </defs>
+  <rect width="960" height="400" rx="18" fill="url(#bg)"/>
+  <g font-family="ui-sans-serif,system-ui,sans-serif">
+    <text x="40" y="52" fill="#8d9bc4" font-size="13" letter-spacing="1.5">CHANGED IN THIS PULL REQUEST</text>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#e7ecff">
+      <rect x="40" y="70" width="250" height="34" rx="8" fill="#121a33" stroke="#24304f"/><text x="56" y="92">src/billing/invoice.py</text>
+      <rect x="40" y="114" width="250" height="34" rx="8" fill="#121a33" stroke="#24304f"/><text x="56" y="136">src/billing/tax.py</text>
+      <rect x="40" y="158" width="250" height="34" rx="8" fill="#121a33" stroke="#24304f"/><text x="56" y="180">tests/test_refunds.py</text>
+      <rect x="40" y="202" width="250" height="34" rx="8" fill="#121a33" stroke="#24304f" opacity=".5"/><text x="56" y="224" fill="#8d9bc4">docs/billing.md  (ignored)</text>
+    </g>
+    <path d="M300 150 C 350 150, 350 150, 390 150" stroke="url(#acc)" stroke-width="3" fill="none"/>
+    <path d="M384 143 L394 150 L384 157" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(408,64)">
+      <path d="M0 0 H120 L78 60 V108 L42 124 V60 Z" fill="#121a33" stroke="url(#acc)" stroke-width="4" stroke-linejoin="round"/>
+      <g fill="#e7ecff"><circle cx="34" cy="20" r="4"/><circle cx="60" cy="20" r="4"/><circle cx="86" cy="20" r="4"/><circle cx="60" cy="40" r="4"/></g>
+      <text x="60" y="150" fill="#8d9bc4" font-size="13" text-anchor="middle">impact map</text>
+    </g>
+    <path d="M540 150 C 580 150, 580 150, 610 150" stroke="url(#acc)" stroke-width="3" fill="none"/>
+    <path d="M604 143 L614 150 L604 157" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(628,56)">
+      <rect width="292" height="196" rx="16" fill="#121a33" stroke="#24304f"/>
+      <text x="22" y="40" fill="#8d9bc4" font-size="13" letter-spacing="1.5">RUN</text>
+      <text x="22" y="86" fill="#e7ecff" font-size="40" font-weight="800">41 <tspan fill="#8d9bc4" font-size="20" font-weight="500">of 1,862 tests</tspan></text>
+      <rect x="22" y="104" width="248" height="10" rx="5" fill="#24304f"/><rect x="22" y="104" width="12" height="10" rx="5" fill="#34d399"/>
+      <text x="22" y="146" fill="#34d399" font-size="16" font-weight="600">about 17 minutes saved</text>
+      <text x="22" y="174" fill="#8d9bc4" font-size="13">new tests in test_refunds.py included</text>
+    </g>
+    <g transform="translate(40,276)">
+      <rect width="880" height="96" rx="16" fill="#121a33" stroke="#24304f"/>
+      <text x="22" y="34" fill="#8d9bc4" font-size="13" letter-spacing="1.5">FLAKY, FROM 120 RUNS</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="14" fill="#e7ecff">
+        <text x="22" y="62"><tspan fill="#fbbf24">0.95</tspan>  tests/test_checkout.py::test_payment_webhook   <tspan fill="#8d9bc4">passed and failed on the same commit (3)</tspan></text>
+        <text x="22" y="84"><tspan fill="#fbbf24">0.80</tspan>  tests/test_search.py::test_autocomplete        <tspan fill="#8d9bc4">failed then passed on retry in 2 runs</tspan></text>
+      </g>
+    </g>
+  </g>
+</svg>

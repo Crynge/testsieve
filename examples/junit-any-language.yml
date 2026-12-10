@@ -1,0 +1,32 @@
+# Flaky test detection for any runner that writes JUnit XML (Jest, Vitest, Go, Maven, Gradle, .NET).
+name: Flaky tests
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/Crynge/testsieve"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .testsieve
+          key: testsieve-${{ github.sha }}
+          restore-keys: testsieve-
+
+      - run: npx jest --ci --reporters=default --reporters=jest-junit || true
+
+      - run: testsieve ingest junit.xml --keep-runs 200
+      - run: testsieve flaky --format markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .testsieve
+          key: testsieve-${{ github.sha }}

@@ -1,0 +1,8 @@
+# Optional. Every key has a sensible default.
+[tool.testsieve]
+dir = ".testsieve"                       # where the map, history and quarantine list live
+unknown = "all"                          # "all": a changed file no test touches runs everything; "skip": ignore it
+extra_run_all_on = ["settings/*.yaml"]   # added to the defaults (conftest.py, pyproject.toml, lockfiles, workflows…)
+extra_ignore = ["notebooks/**"]          # added to the defaults (Markdown, docs/, images…)
+always_run = ["tests/smoke/"]            # node id prefixes that run on every selection
+min_runs = 3                             # runs needed before a test can be called failing or flaky by flip rate

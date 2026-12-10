@@ -1,0 +1,48 @@
+# .github/workflows/tests.yml
+# main keeps the impact map and history fresh; pull requests run only the affected tests.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Testsieve diffs against the base branch
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -e ".[test]" "git+https://github.com/Crynge/testsieve"
+
+      # Restore the newest map and history saved from main.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .testsieve
+          key: testsieve-${{ github.sha }}
+          restore-keys: testsieve-
+
+      - name: Run affected tests (pull requests)
+        if: github.event_name == 'pull_request'
+        run: pytest --testsieve-select "origin/${{ github.base_ref }}" --testsieve-quarantine --testsieve-order
+
+      - name: Run everything and refresh the map (main)
+        if: github.event_name == 'push'
+        run: pytest --testsieve-record --testsieve-history --testsieve-quarantine
+
+      - name: Flaky test report
+        if: always() && github.event_name == 'push'
+        run: |
+          testsieve flaky --format markdown --quarantine >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name == 'push'
+        with:
+          path: .testsieve
+          key: testsieve-${{ github.sha }}

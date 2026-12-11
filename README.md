@@ -33,6 +33,12 @@ The usual answers are blunt: split the suite by folder, or retry everything thre
 - **Flaky test detection.** Every result is stored with the exact code it ran against. A test that passed and failed on identical code is flaky, full stop. Retries that eventually passed and frequent flips add evidence.
 - **Quarantine without hiding.** Flaky tests keep running and keep being recorded, but stop blocking merges until they're fixed.
 
+### Who it's for
+
+- Python teams whose pytest suite has grown until every pull request waits on tests it could not possibly break.
+- Maintainers who want test impact analysis in GitHub Actions without a hosted service or a rewrite of their CI.
+- Teams in any language who have JUnit XML and want evidence-based flaky test detection instead of blanket retries.
+
 ## ✨ Features
 
 | | |
@@ -163,6 +169,28 @@ min_runs = 3
 
 [docs/how-it-works.md](docs/how-it-works.md) covers the details and the limits, such as session fixtures and data files read at runtime.
 
+## ❓ FAQ
+
+### How do I run only the tests affected by my change?
+
+Record once on your main branch with `pytest --testsieve-record`, then run `pytest --testsieve-select main` on a branch. Testsieve traces which files each test actually runs and intersects that map with your git diff.
+
+### Is test selection safe? What if I change config or dependencies?
+
+Safe by default: config, lockfile, requirements and `conftest.py` changes run everything, unknown non-Python files run everything, and new tests always run. See the limits in [docs/how-it-works.md](docs/how-it-works.md), including session fixtures and data files read at runtime.
+
+### How does it tell a flaky test from a broken one?
+
+By evidence. A test that passed and failed on identical code is flaky; passed-on-retry and flip rate add to the score. Tests failing every recent run are reported separately as probably broken.
+
+### Does flaky detection work outside Python?
+
+Yes. `testsieve ingest junit.xml` reads JUnit XML from Jest, Vitest, Go, Maven Surefire, Gradle and .NET, and the same history and flaky reports apply.
+
+### Does it work with pytest-xdist?
+
+Yes — workers record partial impact maps that are merged automatically.
+
 ## 🛠️ Development
 
 ```bash
@@ -174,3 +202,9 @@ ruff check .
 ## License
 
 [MIT](LICENSE)
+
+## Related projects
+
+- [echotrace](https://github.com/Crynge/echotrace) — record, replay and regression-test AI agents, for the tests that call a model.
+
+If Testsieve saves your CI minutes or names the flaky test everyone was re-running, a star or fork helps other Python teams find it.

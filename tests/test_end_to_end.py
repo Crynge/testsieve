@@ -138,3 +138,43 @@ def test_ingest_and_stats(project, tmp_path):
     r = project.cli("ingest", str(junit), "--commit", "abc")
     assert "Added 2 results" in r.stdout
     assert "a.B::c" in project.cli("stats").stdout.split("Slowest")[1].splitlines()[1]
+
+
+# Sanitised pytest 9.2 xunit2 reports from the same test source.
+PYTEST_PASSING = """<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="1" tests="3" time="0.01" timestamp="2026-01-01T00:00:00" hostname="example">
+    <testcase classname="test_demo" name="test_stable" time="0.001" />
+    <testcase classname="test_demo" name="test_intermittent" time="0.001" />
+    <testcase classname="test_demo" name="test_skipped" time="0.001">
+      <skipped type="pytest.skip" message="not applicable">test_demo.py:10: not applicable</skipped>
+    </testcase>
+  </testsuite>
+</testsuites>"""
+
+PYTEST_FAILING = """<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="1" skipped="1" tests="3" time="0.01" timestamp="2026-01-01T00:00:01" hostname="example">
+    <testcase classname="test_demo" name="test_stable" time="0.001" />
+    <testcase classname="test_demo" name="test_intermittent" time="0.001">
+      <failure message="AssertionError: simulated intermittent failure">AssertionError: simulated intermittent failure</failure>
+    </testcase>
+    <testcase classname="test_demo" name="test_skipped" time="0.001">
+      <skipped type="pytest.skip" message="not applicable">test_demo.py:10: not applicable</skipped>
+    </testcase>
+  </testsuite>
+</testsuites>"""
+
+def test_ingest_pytest_xunit2_reports_detects_same_commit_flake(project, tmp_path):
+    for run_id, report in (("pass", PYTEST_PASSING), ("fail", PYTEST_FAILING)):
+        junit = tmp_path / f"{run_id}.xml"
+        junit.write_text(report)
+        result = project.cli("ingest", str(junit), "--commit", "abc", "--run-id", run_id)
+        assert result.returncode == 0, result.stderr
+        assert "Added 3 results" in result.stdout
+
+    result = project.cli("flaky", "--format", "json", "--all")
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert [t["test"] for t in report["flaky"]] == ["test_demo::test_intermittent"]
+    assert "same commit" in report["flaky"][0]["evidence"][0]
